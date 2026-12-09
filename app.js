@@ -105,30 +105,27 @@ async function downloadReport(id,button){button.disabled=true;try{const response
 function renderHistory(reports){historyList.replaceChildren();if(!reports.length){const empty=document.createElement('div');empty.className='history-empty';empty.textContent='Belum ada laporan dihantar.';historyList.append(empty);return}reports.forEach(report=>{const card=document.createElement('article');card.className='history-card';const head=document.createElement('div');head.className='history-card-head';const meta=document.createElement('div');const date=document.createElement('div');date.className='history-date';date.textContent=formatDate(report.submittedAt);const count=document.createElement('span');count.className='history-count';count.textContent='ASRAMA '+report.dormitory+' · '+report.rooms.length+' kamar';meta.append(date,count);head.append(meta);if(report.pdfGenerated){const dl=makeButton('Muat turun PDF','download-report');dl.addEventListener('click',()=>downloadReport(report.id,dl));head.append(dl)}else{const note=document.createElement('span');note.className='history-count';note.textContent='Gambar bukti disimpan di Google Drive';head.append(note)}const list=document.createElement('ul');list.className='history-rooms';report.rooms.forEach(room=>{const item=document.createElement('li');item.className='history-room';const name=document.createElement('strong');name.textContent=room.name;const tag=document.createElement('span');tag.className='status-tag '+(room.status==='LEPAS PIAWAI'?'pass':'fail');tag.textContent=room.status;item.append(name,tag);list.append(item)});card.append(head,list);historyList.append(card)})}
 async function loadHistory(){historyStatus.textContent='Memuatkan rekod…';historyStatus.classList.remove('error');try{const response=await fetch('/.netlify/functions/list-dorm-reports');if(response.status===503){historyStatus.textContent='Arkib belum disambungkan. Semak tetapan Apps Script dan Netlify.';historyList.replaceChildren();return}const result=await response.json();if(!response.ok)throw new Error(result.error||'Tidak dapat memuatkan rekod.');renderHistory(result.reports||[]);historyStatus.textContent=(result.reports||[]).length+' laporan dalam rekod.'}catch(error){historyStatus.textContent='Rekod tidak dapat dimuatkan. '+(error.message||'Cuba muat semula.');historyStatus.classList.add('error')}}
 document.querySelector('#refresh-history').addEventListener('click',loadHistory);
-async function submitReport(generatePdf,activeButton){
+async function submitReport(downloadPdf,activeButton){
   formStatus.textContent='';formStatus.className='form-status';
   if(!selectedDormitory){formStatus.textContent='Pilih ASPURA atau ASPURI dahulu.';formStatus.className='form-status error';document.querySelector('.dormitory-select').scrollIntoView({behavior:'smooth',block:'center'});return}
   const missing=roomEntries.find((entry)=>!entry.nameInput.value.trim()||!entry.status||!entry.photo);
   if(missing){formStatus.textContent=!missing.nameInput.value.trim()?'Masukkan nama bagi setiap kamar.':!missing.status?'Pilih status bagi setiap kamar.':'Muat naik satu gambar bukti bagi setiap kamar.';formStatus.className='form-status error';missing.card.scrollIntoView({behavior:'smooth',block:'center'});return}
   [generateButton,submitWithoutButton].forEach(button=>button.disabled=true);activeButton.classList.add('loading');let downloaded=false;
   try{
+    formStatus.textContent='Menjana PDF OPR…';
     const dormitory=selectedDormitory,rooms=roomEntries.map(entry=>({name:entry.nameInput.value.trim().toLocaleUpperCase('ms-MY'),status:entry.status}));
-    const photos=await Promise.all(roomEntries.map(entry=>imageAsJpeg(entry.photo,generatePdf ? 1400 : 960,generatePdf ? 0.76 : 0.58)));
-    const submittedAt=new Date();let payload={dormitory,rooms,pdfGenerated:generatePdf};
-    if(generatePdf){
-      const dateLabel=new Intl.DateTimeFormat('ms-MY',{dateStyle:'medium',timeStyle:'short'}).format(submittedAt),pdf=makePdf(dormitory,rooms,photos,dateLabel),blob=pdf.output('blob');
+    const photos=await Promise.all(roomEntries.map(entry=>imageAsJpeg(entry.photo)));
+    const submittedAt=new Date();
+    const dateLabel=new Intl.DateTimeFormat('ms-MY',{dateStyle:'medium',timeStyle:'short'}).format(submittedAt),pdf=makePdf(dormitory,rooms,photos,dateLabel),blob=pdf.output('blob');
+    if(downloadPdf){
       pdf.save('Laporan-Disiplin-Asrama-'+dormitory+'-'+submittedAt.toISOString().slice(0,10)+'-'+safeFilePart(rooms[0].name)+'.pdf');downloaded=true;
-      if(blob.size>4_400_000)throw new Error('PDF telah dimuat turun tetapi melebihi had arkib 4.4 MB. Cuba dengan gambar yang lebih kecil.');
-      payload.pdfBase64=await new Promise((resolve,reject)=>{const reader=new FileReader();reader.onload=()=>resolve(reader.result.split(',')[1]);reader.onerror=()=>reject(new Error('Tidak dapat menyediakan fail PDF.'));reader.readAsDataURL(blob)});
-      formStatus.textContent='PDF dimuat turun. Menyimpan rekod ke Google Drive dan Sheets…';
-    }else{
-      payload.evidencePhotos=photos.map((photo,index)=>({name:rooms[index].name,dataBase64:photo.split(',')[1]}));
-      const totalBytes=payload.evidencePhotos.reduce((sum,item)=>sum+Math.floor(item.dataBase64.length*.75),0);
-      if(totalBytes>4_000_000)throw new Error('Jumlah saiz gambar terlalu besar untuk satu penghantaran. Cuba gambar yang lebih kecil atau hantar kamar dalam beberapa bahagian.');
-      formStatus.textContent='Menyimpan rekod dan gambar bukti ke Google Drive dan Sheets…';
     }
+    if(blob.size>4_400_000)throw new Error('PDF melebihi had arkib 4.4 MB. Cuba dengan gambar yang lebih kecil atau hantar kamar dalam beberapa bahagian.');
+    const pdfBase64=await new Promise((resolve,reject)=>{const reader=new FileReader();reader.onload=()=>resolve(reader.result.split(',')[1]);reader.onerror=()=>reject(new Error('Tidak dapat menyediakan fail PDF.'));reader.readAsDataURL(blob)});
+    const payload={dormitory,rooms,pdfGenerated:true,pdfBase64};
+    formStatus.textContent='Menyimpan PDF OPR ke Google Drive dan mengemas kini rekod di Sheets…';
     const response=await fetch('/.netlify/functions/submit-dorm-report',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload)});const result=await response.json();if(!response.ok)throw new Error(result.error||'Tidak dapat menyimpan laporan.');
-    formStatus.textContent=generatePdf?'Laporan berjaya disimpan ke Google Drive dan rekod telah dikemas kini.':'Laporan dan gambar bukti berjaya disimpan ke Google Drive dan rekod telah dikemas kini.';formStatus.className='form-status success';
+    formStatus.textContent='PDF OPR berjaya disimpan ke Google Drive dan rekod telah dikemas kini.';formStatus.className='form-status success';
     await loadHistory();roomEntries.slice(1).forEach(entry=>{if(entry.previewUrl)URL.revokeObjectURL(entry.previewUrl);entry.card.remove()});
     roomEntries.slice(1).forEach(entry=>{const index=roomEntries.indexOf(entry);if(index>=0)roomEntries.splice(index,1)});
     const first=roomEntries[0];if(first){if(first.previewUrl)URL.revokeObjectURL(first.previewUrl);first.nameInput.value='';first.nameInput.dispatchEvent(new Event('input'));first.status=null;first.card.querySelectorAll('.status-button').forEach(button=>{button.classList.remove('selected');button.setAttribute('aria-pressed','false')});first.photoInput.value='';first.photo=null;first.previewUrl=null;first.preview.removeAttribute('src');first.preview.classList.remove('visible');const picker=first.card.querySelector('.evidence-picker');picker.classList.remove('has-file');picker.querySelector('.picker-filename').textContent='JPG, PNG atau WebP'}

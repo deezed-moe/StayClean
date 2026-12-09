@@ -2,7 +2,7 @@
 
 Standalone room-cleanliness reporting website styled to match the orange and brown SMSTJ OPR site. Choose ASPURA or ASPURI at the top, then add one or more rooms per report. Every room needs a name, a selected cleanliness status and one evidence image. Room names are automatically converted to uppercase; the example is `Q2-B9`.
 
-**JANA OPR** downloads a PDF with up to two rooms on each page and saves the PDF and room results to Drive and Sheets. **HANTAR LAPORAN TANPA JANA OPR** saves the room results and each evidence photo into a separate Drive evidence folder, without making a PDF. Both submission methods show up in the public report history; only PDF reports have a download button.
+Both submission buttons generate an OPR PDF with up to two rooms on each page, save the PDF to Google Drive, and record the room results in Google Sheets. **JANA OPR** also downloads a copy to the device. **HANTAR TANPA MUAT TURUN OPR** skips the device download. Both options let users download the PDF later from the report history. Older reports submitted without a PDF remain visible without a download button.
 
 ## Google setup
 
@@ -28,4 +28,4 @@ The script creates the `ASPURA` and `ASPURI` tabs in the website archive spreads
 3. Add `APPS_SCRIPT_URL` and `APPS_SCRIPT_SHARED_TOKEN` in Netlify’s environment settings with Functions access. Use the `/exec` URL and the same secret as the Apps Script `SHARED_TOKEN`.
 4. Deploy or redeploy the site.
 
-The archive is visible to anyone who can access the site URL, as requested. Do not include student names or other private details in room names or images. Each photo accepts JPG, PNG or WebP up to 12 MB. The site compresses them before saving: into the OPR PDF for **JANA OPR**, or as JPEG files in Drive for **HANTAR LAPORAN TANPA JANA OPR**. PDFs above 4.4 MB download locally but are too large for the Drive archive endpoint.
+The archive is visible to anyone who can access the site URL, as requested. Do not include student names or other private details in room names or images. Each photo accepts JPG, PNG or WebP up to 12 MB. The site compresses the photos and embeds them in the OPR PDF. PDFs above 4.4 MB are too large for the Drive archive endpoint, but **JANA OPR** can still download a local copy.
