@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="ms">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#6b2d0d">
+  <title>Laporan Disiplin Asrama | SMSTJ</title>
+  <link rel="stylesheet" href="styles.css">
+  <script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.2/dist/jspdf.umd.min.js"></script>
+  <script defer src="app.js"></script>
+</head>
+<body>
+  <header class="site-header">
+    <div class="brand-lockup">
+      <img src="assets/logo-smstj.png" alt="Logo Sekolah Menengah Sains Tuanku Jaafar" class="crest">
+      <div><p class="eyebrow">REKOD KEBERSIHAN <span>·</span> SMSTJ</p><h1>OPERASI PENGAWAS</h1></div>
+    </div>
+  </header>
+  <main class="page-shell">
+    <div class="page-heading"><span class="heading-marker"></span><h2>Laporan Disiplin Asrama</h2></div>
+    <form id="report-form" class="report-panel">
+      <p class="intro">Isi butiran setiap kamar sebelum menghantar laporan.</p>
+      <div class="dormitory-select" role="group" aria-label="Pilih asrama">
+        <span class="dormitory-label">PILIH ASRAMA</span>
+        <div class="dormitory-options"><button class="dormitory-button" type="button" data-dormitory="ASPURA" aria-pressed="false">ASPURA</button><button class="dormitory-button" type="button" data-dormitory="ASPURI" aria-pressed="false">ASPURI</button></div>
+      </div>
+      <div id="rooms-list" class="rooms-list"></div>
+      <button id="add-room" class="add-room" type="button"><span aria-hidden="true">＋</span> Tambah kamar</button>
+      <div class="form-actions"><div class="submit-actions"><button id="generate-opr" class="submit-button" type="button">JANA OPR <span aria-hidden="true">→</span><span class="spinner"></span></button><button id="submit-without-opr" class="submit-button secondary" type="button">HANTAR LAPORAN TANPA JANA OPR <span aria-hidden="true">→</span><span class="spinner"></span></button></div><span class="submit-note">Satu gambar bukti diperlukan bagi setiap kamar.</span></div>
+      <div id="form-status" class="form-status" role="status" aria-live="polite"></div>
+    </form>
+    <section class="history-panel" aria-labelledby="history-heading">
+      <div class="history-topline"><div><div class="page-heading history-title"><span class="heading-marker"></span><h2 id="history-heading">Laporan Terdahulu</h2></div><p class="history-intro">Rekod kamar yang telah dihantar.</p></div><button id="refresh-history" class="refresh-button" type="button">Muat semula</button></div>
+      <div id="history-status" class="history-status" role="status" aria-live="polite">Memuatkan rekod…</div>
+      <div id="history-list" class="history-list"></div>
+    </section>
+    <footer>SMSTJ <span>·</span> Laporan Disiplin Asrama</footer>
+  </main>
+</body>
+</html>

@@ -1,0 +1,7 @@
+[build]
+  command = "mkdir -p public/assets netlify/functions && cp index.html app.js styles.css public/ && (cp assets/logo-smstj.png public/assets/ 2>/dev/null || cp logo-smstj.png public/assets/) && cp submit-dorm-report.js list-dorm-reports.js download-dorm-report.js netlify/functions/"
+  publish = "public"
+
+[functions]
+  directory = "netlify/functions"
+  node_bundler = "esbuild"
