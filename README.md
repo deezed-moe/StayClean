@@ -2,7 +2,7 @@
 
 Standalone room-cleanliness reporting website styled to match the orange and brown SMSTJ OPR site. Choose ASPURA or ASPURI at the top, then add one or more rooms per report. Every room needs a name, a selected cleanliness status and one evidence image. Room names are automatically converted to uppercase; the example is `Q2-B9`.
 
-Both submission buttons generate an OPR PDF with up to two rooms on each page, save the PDF to Google Drive, and record the room results in Google Sheets. **JANA OPR** also downloads a copy to the device. **HANTAR TANPA MUAT TURUN OPR** skips the device download. Both options let users download the PDF later from the report history. Older reports submitted without a PDF remain visible without a download button.
+Both submission buttons generate an OPR PDF with up to two rooms on each page, save the PDF to Google Drive, and record the room results in Google Sheets. **HANTAR** skips the device download. **JANA OPR** also downloads a copy to the device. Both options let users download the PDF later from the report history. Older reports submitted without a PDF remain visible without a download button.
 
 ## Google setup
 

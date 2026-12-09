@@ -19,6 +19,6 @@
 .room-name{text-transform:uppercase}
 @media(max-width:520px){.dormitory-select{align-items:stretch;flex-direction:column;gap:9px;padding:12px}.dormitory-label{min-width:0}.dormitory-options{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}}
 .submit-actions{display:flex;flex-wrap:wrap;gap:10px}
-.submit-button.secondary{border:1px solid #bd824f;background:#5a2e18;color:#ffe0a0}
-.submit-button.secondary:hover{background:#693719}
+.submit-button.secondary{border:1px solid var(--orange-bright);background:#873506;color:#ffe0a0}
+.submit-button.secondary:hover{background:#9a4009}
 @media(max-width:520px){.submit-actions{width:100%;flex-direction:column}.submit-actions .submit-button{width:100%;text-align:center}}
